@@ -1,0 +1,193 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+
+gcc 13.5.0: add the sh-*-nto-qnx* target (QNX Neutrino 6.3 on SH-4)
+
+New files: gcc/config/sh/nto.h and libgcc/config/sh/t-nto. Entries in
+gcc/config.gcc and libgcc/config.host select them. bool is a word wide
+as with QNX's own compiler, exceptions use setjmp/longjmp, and the
+driver links the sysroot's startup code, linker scripts, libqnxcompat.a
+and libc.so.2.
+
+--- a/gcc/config.gcc
++++ b/gcc/config.gcc
+@@ -3326,6 +3326,27 @@
+ 	tm_file="$tm_file ./sysroot-suffix.h"
+ 	tmake_file="$tmake_file t-sysroot-suffix"
+ 	;;
++sh-*-nto-qnx*)
++	# QNX Neutrino 6.3 on SH-4, little endian
++	with_endian=${with_endian:-little}
++	case ${with_endian} in
++	little)	tm_file="sh/little.h ${tm_file}"; TM_ENDIAN_CONFIG=ml ;;
++	big)	TM_ENDIAN_CONFIG=mb ;;
++	*)	echo "with_endian=${with_endian} not supported."; exit 1 ;;
++	esac
++	tm_file="${tm_file} elfos.h sh/elf.h sh/nto.h newlib-stdint.h"
++	tmake_file="${tmake_file} sh/t-sh"
++	sh_cpu_default="`echo ${with_cpu:-sh4}|sed s/^m/sh/|tr A-Z_ a-z-`"
++	case $sh_cpu_default in
++	sh4 | sh4-single | sh4-single-only | sh4-nofpu | sh4a | sh4a-single | sh4a-nofpu) ;;
++	*)	echo "with_cpu=$with_cpu not supported"; exit 1 ;;
++	esac
++	target_cpu_default=SELECT_`echo ${sh_cpu_default}|tr abcdefghijklmnopqrstuvwxyz- ABCDEFGHIJKLMNOPQRSTUVWXYZ_`
++	tm_defines=${tm_defines}' SH_MULTILIB_CPU_DEFAULT=\"'`echo $sh_cpu_default|sed s/sh/m/`'\"'
++	tm_defines="$tm_defines SUPPORT_`echo $sh_cpu_default | tr abcdefghijklmnopqrstuvwxyz- ABCDEFGHIJKLMNOPQRSTUVWXYZ_`=1"
++	TM_MULTILIB_CONFIG=`echo $sh_cpu_default|sed s/^sh/m/`
++	thread_file='posix'
++	;;
+ sh-*-rtems*)
+ 	tmake_file="${tmake_file} sh/t-sh sh/t-rtems"
+ 	tm_file="${tm_file} elfos.h sh/elf.h sh/embed-elf.h sh/rtemself.h rtems.h newlib-stdint.h"
+--- /dev/null
++++ b/gcc/config/sh/nto.h
+@@ -0,0 +1,131 @@
++/* Definitions for SH running QNX Neutrino 6.3 (sh*-*-nto-qnx*).
++   SPDX-License-Identifier: GPL-3.0-or-later
++   Copyright (C) 2026 Jokubas M.
++
++This file is part of GCC.
++
++GCC is free software; you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation; either version 3, or (at your option)
++any later version.
++
++GCC is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU General Public License for more details.
++
++You should have received a copy of the GNU General Public License
++along with GCC; see the file COPYING3.  If not see
++<http://www.gnu.org/licenses/>.  */
++
++/* QNX's own compiler makes bool and _Bool a word, like a pointer.  */
++#undef BOOL_TYPE_SIZE
++#define BOOL_TYPE_SIZE POINTER_SIZE
++
++#undef WCHAR_TYPE
++#define WCHAR_TYPE "long int"
++#undef WCHAR_TYPE_SIZE
++#define WCHAR_TYPE_SIZE 32
++
++#undef USER_LABEL_PREFIX
++#define USER_LABEL_PREFIX ""
++
++/* QNX's C++ runtime unwinds with setjmp/longjmp.  */
++#undef DWARF2_UNWIND_INFO
++#define DWARF2_UNWIND_INFO 0
++
++#undef TARGET_OS_CPP_BUILTINS
++#define TARGET_OS_CPP_BUILTINS()			\
++  do							\
++    {							\
++      builtin_define ("__QNX__");			\
++      builtin_define ("__SH__");			\
++      builtin_define ("__QNXNTO__");			\
++      builtin_define_std ("unix");			\
++      if (TARGET_LITTLE_ENDIAN)				\
++	{						\
++	  builtin_define ("__LITTLEENDIAN__");		\
++	  builtin_define ("__SHLE__");			\
++	}						\
++      else						\
++	{						\
++	  builtin_define ("__BIGENDIAN__");		\
++	  builtin_define ("__SHBE__");			\
++	}						\
++      builtin_assert ("system=qnx");			\
++      builtin_assert ("system=qnxnto");			\
++      builtin_assert ("system=nto");			\
++      builtin_assert ("system=unix");			\
++    }							\
++  while (0)
++
++#undef TARGET_DEFAULT
++#define TARGET_DEFAULT \
++  (TARGET_CPU_DEFAULT | TARGET_ENDIAN_DEFAULT | TARGET_OPT_DEFAULT)
++
++/* SH-4 code is tagged SH-4, not SH-4A, so that SH7750 parts take it too.  */
++#undef ASM_SPEC
++#define ASM_SPEC \
++  "%(subtarget_asm_endian_spec) %{mrelax:-relax} %{m4a*:--isa=sh4a;:--isa=sh4}"
++
++#undef SUBTARGET_LINK_EMUL_SUFFIX
++#define SUBTARGET_LINK_EMUL_SUFFIX "_nto"
++
++/* The 6.3 loader predates PT_GNU_STACK, PT_GNU_RELRO, DT_INIT_ARRAY and the
++   GNU hash table; the sysroot's linker scripts and startup code do without.
++   -T takes the script's full path: ld reads it before the driver's -L options.  */
++#undef SUBTARGET_LINK_SPEC
++#define SUBTARGET_LINK_SPEC \
++  "%{shared:-shared} %{static:-static} \
++   %{!shared:%{!static:%{rdynamic:-export-dynamic} -dynamic-linker /usr/lib/ldqnx.so.2}} \
++   --hash-style=sysv -z max-page-size=0x1000 -z common-page-size=0x1000 \
++   -z now --build-id=none --no-warn-execstack \
++   %{!nostdlib:%{!nodefaultlibs:--exclude-libs=ALL}} -L%R/usr/lib \
++   %{shared:-T %R/usr/lib/qnx-so.ld -init=__sh4qnx_so_init -fini=__sh4qnx_so_fini} \
++   %{!shared:-T %R/usr/lib/qnx-exe.ld}"
++
++#undef STARTFILE_SPEC
++#define STARTFILE_SPEC "%{shared:crt-so.o%s;:crt-start.o%s}"
++
++#undef ENDFILE_SPEC
++#define ENDFILE_SPEC ""
++
++/* libqnxcompat.a: what GCC calls that libc.so.2 lacks (sincos, stpcpy).  */
++#undef LIB_SPEC
++#define LIB_SPEC "-lqnxcompat -lc"
++
++/* libgcc.a only: libc.so.2 exports some of libgcc's SH helpers, but they
++   use registers in a way the PLT does not allow, so each module links its own.  */
++#undef REAL_LIBGCC_SPEC
++#define REAL_LIBGCC_SPEC "-lgcc"
++
++/* g++ links QNX's C++ runtime, the Dinkumware library on the target.  */
++#undef LIBSTDCXX
++#define LIBSTDCXX "ecpp-ne"
++#undef LIBSTDCXX_STATIC
++#define LIBSTDCXX_STATIC "ecpp-ne"
++
++/* libecpp-ne.so.4 has no __cxa_guard_* and no sized operator delete.  */
++#undef CC1PLUS_SPEC
++#define CC1PLUS_SPEC \
++  "%{!fthreadsafe-statics:-fno-threadsafe-statics} \
++   %{!fsized-deallocation:-fno-sized-deallocation}"
++
++#undef THREAD_MODEL_SPEC
++#define THREAD_MODEL_SPEC "posix"
++
++/* -Os too: GCC's "call" picks the table on SH-4.  */
++#undef SH_DIV_STR_FOR_SIZE
++#define SH_DIV_STR_FOR_SIZE "call-fp"
++
++#undef SUBTARGET_OVERRIDE_OPTIONS
++#define SUBTARGET_OVERRIDE_OPTIONS				\
++  do								\
++    {								\
++      if (OPTION_SET_P (sh_atomic_model_str) == 0)		\
++	sh_atomic_model_str = "none";				\
++      /* Divide through the FPU (__sdivsi3_i4), as QNX's code does.  */ \
++      if (sh_div_str[0] == '\0')					\
++	sh_div_str = "call-fp";					\
++    }								\
++  while (0)
+--- a/libgcc/config.host
++++ b/libgcc/config.host
+@@ -1382,6 +1382,9 @@
+ 	# mask, etc.  Therefore, we don't want to include software FP
+ 	# in libgcc.
+ 	;;
++sh-*-nto-qnx*)
++	tmake_file="$tmake_file sh/t-sh sh/t-nto t-fdpbit"
++	;;
+ sh-*-rtems*)
+ 	tmake_file="$tmake_file sh/t-sh t-crtstuff-pic t-fdpbit"
+ 	extra_parts="$extra_parts crt1.o crti.o crtn.o crtbeginS.o crtendS.o \
+--- /dev/null
++++ b/libgcc/config/sh/t-nto
+@@ -0,0 +1,4 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++# libgcc.a goes into shared libraries as well as programs.
++HOST_LIBGCC2_CFLAGS += -fPIC
++CRTSTUFF_T_CFLAGS += -fPIC
