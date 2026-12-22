@@ -70,7 +70,7 @@ typedef struct usbd_device_descriptor {
 	_Uint8t  iProduct;
 	_Uint8t  iSerialNumber;
 	_Uint8t  bNumConfigurations;
-} __attribute__((__packed__)) usbd_device_descriptor_t;
+} usbd_device_descriptor_t;
 
 typedef struct usbd_configuration_descriptor {
 	_Uint8t  bLength;
@@ -81,7 +81,7 @@ typedef struct usbd_configuration_descriptor {
 	_Uint8t  iConfiguration;
 	_Uint8t  bmAttributes;
 	_Uint8t  MaxPower;
-} __attribute__((__packed__)) usbd_configuration_descriptor_t;
+} usbd_configuration_descriptor_t;
 
 typedef struct usbd_interface_descriptor {
 	_Uint8t bLength;
@@ -93,7 +93,7 @@ typedef struct usbd_interface_descriptor {
 	_Uint8t bInterfaceSubClass;
 	_Uint8t bInterfaceProtocol;
 	_Uint8t iInterface;
-} __attribute__((__packed__)) usbd_interface_descriptor_t;
+} usbd_interface_descriptor_t;
 
 typedef struct usbd_endpoint_descriptor {
 	_Uint8t  bLength;
@@ -102,12 +102,12 @@ typedef struct usbd_endpoint_descriptor {
 	_Uint8t  bmAttributes;
 	_Uint16t wMaxPacketSize;
 	_Uint8t  bInterval;
-} __attribute__((__packed__)) usbd_endpoint_descriptor_t;
+} usbd_endpoint_descriptor_t;
 
 typedef struct usbd_descriptor_generic {
 	_Uint8t bLength;
 	_Uint8t bDescriptorType;
-} __attribute__((__packed__)) usbd_descriptor_generic_t;
+} usbd_descriptor_generic_t;
 
 typedef union usbd_descriptors {
 	usbd_descriptor_generic_t       generic;
