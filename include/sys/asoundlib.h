@@ -84,7 +84,7 @@ typedef struct snd_pcm_digital {
 } snd_pcm_digital_t;
 
 typedef struct snd_pcm_format {
-	int32_t interleave: 1;
+	uint32_t interleave: 1;
 	int32_t format;
 	int32_t rate;
 	int32_t voices;
