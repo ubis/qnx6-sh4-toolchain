@@ -88,9 +88,4 @@ typedef struct {
 	long bits[2];
 } sigset_t;
 
-struct timespec {
-	time_t tv_sec;
-	long   tv_nsec;
-};
-
 #endif /* _BITS_ALLTYPES_H */

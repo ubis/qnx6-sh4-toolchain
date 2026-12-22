@@ -4,6 +4,7 @@
 #define _HW_INOUT_H_INCLUDED
 
 #include <stdint.h>
+#include <sys/types.h>
 
 static __inline__ uint8_t in8(uintptr_t port)
 {

@@ -24,4 +24,9 @@ typedef _Int32t _int32;
 typedef _Uint64t _uint64;
 typedef _Int64t _int64;
 
+struct timespec {
+	time_t tv_sec;
+	long   tv_nsec;
+};
+
 #endif /* _SYS_TYPES_H_INCLUDED */
