@@ -271,6 +271,17 @@ sizeof(((struct syspage_entry *)0)->un.sh.flags) 4
 offsetof(struct syspage_entry, un.sh.imask) 84
 sizeof(((struct syspage_entry *)0)->un.sh.imask) 4
 ((__typeof__(((struct syspage_entry *)0)->un.sh.imask))-1 < 0) 0
+sizeof(struct asinfo_entry)                 32
+__alignof__(struct asinfo_entry)            8
+offsetof(struct asinfo_entry, start)        0
+offsetof(struct asinfo_entry, end)          8
+offsetof(struct asinfo_entry, owner)        16
+offsetof(struct asinfo_entry, name)         18
+offsetof(struct asinfo_entry, attr)         20
+offsetof(struct asinfo_entry, priority)     22
+offsetof(struct asinfo_entry, alloc_checker) 24
+offsetof(struct asinfo_entry, __rsvd)       28
+sizeof(struct strings_entry)                4
 sizeof(usbd_connect_parm_t)                 48
 offsetof(usbd_connect_parm_t, __rsvd)       35
 sizeof(((usbd_connect_parm_t *)0)->__rsvd)  13

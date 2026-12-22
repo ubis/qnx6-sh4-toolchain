@@ -45,6 +45,22 @@ struct syspage_entry {
 	} un;
 };
 
+struct asinfo_entry {
+	_Uint64t start;
+	_Uint64t end;
+	_Uint16t owner;
+	_Uint16t name;
+	_Uint16t attr;
+	_Uint16t priority;
+	int      (*alloc_checker)(struct syspage_entry *, _Uint64t *, _Uint64t *,
+	                          size_t, size_t);
+	_Uint32t __rsvd;
+};
+
+struct strings_entry {
+	char data[4];
+};
+
 struct qtime_entry {
 	_Uint64t            cycles_per_sec;
 	volatile _Uint64t   nsec_tod_adjust;
