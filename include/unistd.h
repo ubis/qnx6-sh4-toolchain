@@ -239,6 +239,7 @@ ssize_t pread(int fd, void *buf, size_t n, off_t off);
 ssize_t pwrite(int fd, const void *buf, size_t n, off_t off);
 int     close(int fd);
 off_t   lseek(int fd, off_t off, int whence);
+off64_t lseek64(int fd, off64_t off, int whence);
 int     dup(int fd);
 int     dup2(int fd, int to);
 int     pipe(int fds[2]);
