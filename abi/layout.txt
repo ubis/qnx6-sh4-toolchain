@@ -65,6 +65,7 @@ PROT_READ|PROT_WRITE|PROT_NOCACHE           0xb00
 MAP_SHARED                                  0x1
 MAP_SHARED|MAP_PHYS                         0x10001
 MAP_SHARED|MAP_PHYS|MAP_ANON                0x90001
+MS_INVALIDATE_ICACHE                        0x1000000
 PTHREAD_EXPLICIT_SCHED                      2
 PTHREAD_INHERIT_SCHED                       0
 SCHED_RR                                    2

@@ -21,6 +21,7 @@
 #define MAP_ANON       0x00080000
 #define MAP_SYSRAM     0x01000000
 
-#define MS_ASYNC      1
-#define MS_SYNC       2
-#define MS_INVALIDATE 4
+#define MS_ASYNC             1
+#define MS_SYNC              2
+#define MS_INVALIDATE        4
+#define MS_INVALIDATE_ICACHE 0x01000000
