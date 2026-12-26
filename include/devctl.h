@@ -23,6 +23,7 @@
 #define _DCMD_PROC  0x0008
 #define _DCMD_MEM   0x0009
 #define _DCMD_INPUT 0x000a
+#define _DCMD_CAM   0x000c
 
 #define __DCMD_WORD(dir, grp, nr, len) \
 	((dir) | ((len) << 16) | ((grp) << 8) | (nr))

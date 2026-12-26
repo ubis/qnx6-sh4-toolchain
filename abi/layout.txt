@@ -302,6 +302,48 @@ offsetof(usbd_endpoint_descriptor_t, wMaxPacketSize) 4
 offsetof(usbd_endpoint_descriptor_t, bInterval) 6
 sizeof(usbd_descriptors_t)                  18
 __alignof__(usbd_descriptors_t)             2
+_DCMD_CAM                                   0x0c
+DCMD_CAM_PASS_THRU                          0xc0340c07
+CAM_DIR_IN                                  0x40
+CAM_DIR_OUT                                 0x80
+CAM_DIR_NONE                                0xc0
+CAM_DIS_AUTOSENSE                           0x20
+CAM_REQ_INPROG                              0x0
+CAM_REQ_CMP                                 0x1
+CAM_REQ_ABORTED                             0x2
+CAM_REQ_CMP_ERR                             0x4
+CAM_BUSY                                    0x5
+CAM_REQ_INVALID                             0x6
+CAM_PATH_INVALID                            0x7
+CAM_DEV_NOT_THERE                           0x8
+CAM_SEL_TIMEOUT                             0xa
+CAM_CMD_TIMEOUT                             0xb
+CAM_SCSI_BUS_RESET                          0xe
+CAM_AUTOSENSE_FAIL                          0x10
+CAM_NO_HBA                                  0x11
+CAM_DATA_RUN_ERR                            0x12
+CAM_STATUS_MASK                             0x3f
+CAM_SIM_QFRZN                               0x40
+CAM_AUTOSNS_VALID                           0x80
+sizeof(CAM_PASS_THRU)                       52
+__alignof__(CAM_PASS_THRU)                  4
+offsetof(CAM_PASS_THRU, cam_flags)          0
+offsetof(CAM_PASS_THRU, cam_path_id)        4
+offsetof(CAM_PASS_THRU, cam_target_id)      5
+offsetof(CAM_PASS_THRU, cam_target_lun)     6
+offsetof(CAM_PASS_THRU, cam_status)         7
+offsetof(CAM_PASS_THRU, cam_scsi_status)    8
+offsetof(CAM_PASS_THRU, cam_sense_resid)    11
+offsetof(CAM_PASS_THRU, cam_resid)          12
+offsetof(CAM_PASS_THRU, cam_timeout)        16
+offsetof(CAM_PASS_THRU, cam_sense_len)      20
+offsetof(CAM_PASS_THRU, cam_cdb_len)        21
+offsetof(CAM_PASS_THRU, cam_sglist_cnt)     22
+offsetof(CAM_PASS_THRU, cam_sense_ptr)      24
+offsetof(CAM_PASS_THRU, cam_data_ptr)       28
+offsetof(CAM_PASS_THRU, cam_dxfer_len)      32
+offsetof(CAM_PASS_THRU, cam_cdb)            36
+sizeof(((CAM_PASS_THRU *)0)->cam_cdb)       16
 __SH__                                      1
 ((wchar_t)-1 < 0)                           1
 WCHAR_MAX                                   0x7fffffff
