@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 struct test {
@@ -98,6 +99,65 @@ static int test_errno(void)
 	return access("/no/such/file", F_OK) == -1 && errno == ENOENT;
 }
 
+static int test_popen_read(void)
+{
+	char  buf[16] = "";
+	FILE *f       = popen("echo one; exit 3", "r");
+
+	if (!f) {
+		return 0;
+	}
+
+	fgets(buf, sizeof(buf), f);
+
+	return WEXITSTATUS(pclose(f)) == 3 && !strcmp(buf, "one\n");
+}
+
+static int test_popen_write(void)
+{
+	FILE *f = popen("read v; exit $v", "w");
+
+	if (!f) {
+		return 0;
+	}
+
+	fputs("5\n", f);
+
+	return WEXITSTATUS(pclose(f)) == 5;
+}
+
+static int test_popen_two(void)
+{
+	FILE *a = popen("read v; exit $v", "w");
+	FILE *b = popen("exit 2", "r");
+	int   ok;
+
+	if (!a || !b) {
+		return 0;
+	}
+
+	/* the second child holds no end of the first one's pipe */
+	fputs("4", a);
+	ok = WEXITSTATUS(pclose(a)) == 4;
+
+	return WEXITSTATUS(pclose(b)) == 2 && ok;
+}
+
+static int test_popen_errors(void)
+{
+	FILE *f = fopen("/dev/null", "r");
+	int   ok;
+
+	ok = !popen("exit 0", "x") && errno == EINVAL;
+	ok = ok && f && pclose(f) == -1 && errno == EINVAL;
+
+	if (f) {
+		fclose(f);
+	}
+
+	return ok;
+}
+
 static int test_thread_create(void)
 {
 	thread_started =
@@ -181,6 +241,10 @@ static const struct test tests[] = {
 	{"double arithmetic", test_double},
 	{"malloc", test_malloc},
 	{"errno", test_errno},
+	{"popen read", test_popen_read},
+	{"popen write", test_popen_write},
+	{"popen two at once", test_popen_two},
+	{"popen errors", test_popen_errors},
 	{"pthread_create", test_thread_create},
 	{"pthread_join", test_thread_join},
 	{"dlopen", test_dlopen},

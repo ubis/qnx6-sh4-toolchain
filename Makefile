@@ -57,10 +57,13 @@ $(LIB)/crt-so.o: crt/so.c crt/ctors.h $(HEADERS) | $(SYSROOT)/usr/include
 	@mkdir -p $(LIB)
 	$(CC) -O2 -fPIC -Wall -Wextra -Werror -c crt/so.c -o $@
 
-$(LIB)/libqnxcompat.a: crt/compat.c $(HEADERS) | $(SYSROOT)/usr/include
-	@mkdir -p $(OBJ) $(LIB)
-	$(CC) -O2 -fPIC -fno-builtin -Wall -Wextra -Werror -c crt/compat.c -o $(OBJ)/compat.o
-	$(TARGET)-ar rcs $@ $(OBJ)/compat.o
+$(LIB)/libqnxcompat.a: $(OBJ)/compat.o $(OBJ)/popen.o
+	@mkdir -p $(LIB)
+	$(TARGET)-ar rcs $@ $^
+
+$(OBJ)/%.o: crt/%.c $(HEADERS) | $(SYSROOT)/usr/include
+	@mkdir -p $(OBJ)
+	$(CC) -O2 -fPIC -fno-builtin -Wall -Wextra -Werror -c $< -o $@
 
 # libgcc's helpers are linked statically, never imported (tools/mkstub.py)
 $(OBJ)/libgcc.names:

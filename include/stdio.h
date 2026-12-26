@@ -41,6 +41,8 @@ FILE *fdopen(int fd, const char *mode);
 int   fclose(FILE *f);
 int   fflush(FILE *f);
 int   fileno(FILE *f);
+FILE *popen(const char *cmd, const char *mode); /* linked statically */
+int   pclose(FILE *f);
 void  setbuf(FILE *__QNX_RESTRICT f, char *__QNX_RESTRICT buf);
 int   setvbuf(FILE *__QNX_RESTRICT f, char *__QNX_RESTRICT buf, int mode,
               size_t size);

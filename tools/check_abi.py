@@ -16,7 +16,7 @@ HEADERS = sorted(os.path.relpath(os.path.join(d, f), os.path.join(TOP, 'include'
                  for d, _, fs in os.walk(os.path.join(TOP, 'include')) for f in fs
                  if f.endswith('.h') and not f.startswith('_') and os.path.basename(d) != 'bits')
 
-OWN = {'sincos', 'sincosf', 'stpcpy'}
+OWN = {'sincos', 'sincosf', 'stpcpy', 'popen', 'pclose'}
 TYPE_WORDS = {'void', 'int', 'char', 'unsigned', 'long', 'short', 'double', 'float', 'const', 'struct', 'extern'}
 
 
