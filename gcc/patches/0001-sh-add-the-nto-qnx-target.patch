@@ -1,6 +1,6 @@
 SPDX-License-Identifier: GPL-3.0-or-later
 
-gcc 13.5.0: add the sh-*-nto-qnx* target (QNX Neutrino 6.3 on SH-4)
+gcc 16.2.0: add the sh-*-nto-qnx* target (QNX Neutrino 6.3 on SH-4)
 
 New files: gcc/config/sh/nto.h and libgcc/config/sh/t-nto. Entries in
 gcc/config.gcc and libgcc/config.host select them. bool is a word wide

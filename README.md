@@ -1,7 +1,7 @@
 # qnx6-sh4-toolchain
 
 A GCC cross toolchain for QNX 6.3 on SH-4 (little-endian), as a Docker image: GNU binutils 2.42 and
-GCC 13.5.0 for `sh-unknown-nto-qnx6.3.0`, with a sysroot of headers, startup code, linker scripts and
+GCC 16.2.0 for `sh-unknown-nto-qnx6.3.0`, with a sysroot of headers, startup code, linker scripts and
 link stubs of the target's libraries.
 
 ## Use
